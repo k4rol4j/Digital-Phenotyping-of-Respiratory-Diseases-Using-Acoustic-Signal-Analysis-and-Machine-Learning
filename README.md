@@ -20,14 +20,30 @@ Currently using:
 
 [Kaggle Dataset](https://www.kaggle.com/datasets/mohammedtawfikmusaed/asthma-detection-dataset-version-2)
 
-## 🚧 Status
+## 🔍 Exploratory Data Analysis
 
-The project is currently in the initial research stage.
+See [`notebooks/01_data_exploration.ipynb`](notebooks/01_data_exploration.ipynb).
+
+Dataset: 1,211 recordings across 5 classes (`asthma`, `Bronchial`, `copd`, `healthy`, `pneumonia`).
+
+**Key finding:** sample rates are inconsistent across the dataset (707 recordings at 44,100 Hz, 504 at 4,000 Hz) — this needs to be normalized (resampling) before feature extraction/model training, otherwise a model could learn to distinguish sample rate artifacts instead of actual pathology.
+
+## 🚀 Getting Started
+
+```bash
+git clone https://github.com/k4rol4j/Digital-Phenotyping-of-Respiratory-Diseases-Using-Acoustic-Signal-Analysis-and-Machine-Learning.git
+cd Digital-Phenotyping-of-Respiratory-Diseases-Using-Acoustic-Signal-Analysis-and-Machine-Learning
+pip install -r requirements.txt
+```
+
+Download the [dataset](https://www.kaggle.com/datasets/mohammedtawfikmusaed/asthma-detection-dataset-version-2) from Kaggle and place it under `data/raw/` (not tracked in git — see `.gitignore`), then run the notebook.
+
+## 🚧 Status
 
 - [x] Research topic selected
 - [x] Initial dataset selected
-- [ ] Data exploration
-- [ ] Signal preprocessing
+- [x] Data exploration
+- [ ] Signal preprocessing (resampling to a common sample rate)
 - [ ] Feature extraction
 - [ ] Machine learning experiments
 - [ ] Model evaluation
