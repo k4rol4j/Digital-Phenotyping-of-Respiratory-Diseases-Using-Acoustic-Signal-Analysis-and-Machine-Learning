@@ -6,3 +6,4 @@ scikit-learn
 librosa
 soundfile
 jupyter
+scipy

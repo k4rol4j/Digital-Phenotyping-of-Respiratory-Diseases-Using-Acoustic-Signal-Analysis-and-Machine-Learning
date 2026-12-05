@@ -1,0 +1,16 @@
+raw_path,label,excluded
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/asthma/P20WheezingIE_97.wav,asthma,too_short
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/asthma/P22WheezingRL_107.wav,asthma,too_short
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/asthma/P2AsthmaIU_6.wav,asthma,too_short
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/healthy/P16Healthy18S.wav,healthy,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/healthy/P16Healthy38S.wav,healthy,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/healthy/P16Healthy41S.wav,healthy,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/healthy/P23Healthy14S.wav,healthy,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/healthy/P23Healthy97S.wav,healthy,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/healthy/P23Healthy98S.wav,healthy,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/pneumonia/P44Pneumonia47J.wav,pneumonia,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/pneumonia/P44Pneumonia49B.wav,pneumonia,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/pneumonia/P44Pneumonia71M.wav,pneumonia,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/pneumonia/P48Pneumonia31K.wav,pneumonia,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/pneumonia/P48Pneumonia61T.wav,pneumonia,duplicate
+data/raw/Asthma Detection Dataset Version 2/Asthma Detection Dataset Version 2/pneumonia/P48Pneumonia82Z.wav,pneumonia,duplicate

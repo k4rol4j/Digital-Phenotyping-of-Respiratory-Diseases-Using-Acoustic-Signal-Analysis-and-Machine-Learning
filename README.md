@@ -26,7 +26,20 @@ See [`notebooks/01_data_exploration.ipynb`](notebooks/01_data_exploration.ipynb)
 
 Dataset: 1,211 recordings across 5 classes (`asthma`, `Bronchial`, `copd`, `healthy`, `pneumonia`).
 
-**Key finding:** sample rates are inconsistent across the dataset (707 recordings at 44,100 Hz, 504 at 4,000 Hz) — this needs to be normalized (resampling) before feature extraction/model training, otherwise a model could learn to distinguish sample rate artifacts instead of actual pathology.
+**Key finding:** sample rates are inconsistent across the dataset (707 recordings at 44,100 Hz, 504 at 4,000 Hz) and strongly tied to the label — all `healthy` recordings are 44.1 kHz, ~91% of `asthma` recordings are 4 kHz. The dataset merges several sources (Fraiwan et al. database, ICBHI 2017, the authors' own recordings), so a model could learn the recording source instead of the pathology.
+
+## 🔧 Preprocessing
+
+See [`notebooks/02_preprocessing.ipynb`](notebooks/02_preprocessing.ipynb) and [`src/preprocessing.py`](src/preprocessing.py).
+
+```bash
+python -m src.preprocessing   # writes data/interim/audio_4k/ and data/processed/dataset_4k.csv
+```
+
+- resample **down** to 4 kHz (lowest rate in the data), band-pass 50–1800 Hz, RMS normalisation
+- 12 exact duplicate recordings removed (some under different patient IDs), 3 files < 1.5 s removed → 1,196 recordings
+- patient groups (label + patient ID, merged across duplicates) → leakage-free stratified train/test split + 5 grouped CV folds
+- **control experiment:** the recording source is still predictable with ~95% balanced accuracy after preprocessing (even within a single class), so results must be reported per source
 
 ## 🚀 Getting Started
 
@@ -43,7 +56,7 @@ Download the [dataset](https://www.kaggle.com/datasets/mohammedtawfikmusaed/asth
 - [x] Research topic selected
 - [x] Initial dataset selected
 - [x] Data exploration
-- [ ] Signal preprocessing (resampling to a common sample rate)
+- [x] Signal preprocessing (resampling, filtering, duplicate removal, patient-level split)
 - [ ] Feature extraction
 - [ ] Machine learning experiments
 - [ ] Model evaluation
