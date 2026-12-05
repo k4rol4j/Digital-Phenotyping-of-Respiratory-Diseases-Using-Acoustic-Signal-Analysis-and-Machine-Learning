@@ -18,17 +18,20 @@ The long-term goal is to develop a **portable device capable of recording and an
 
 [Coswara](https://github.com/iiscleap/Coswara-Data) — Bhattacharya et al., *Scientific Data* 2023, [doi:10.1038/s41597-023-02266-0](https://doi.org/10.1038/s41597-023-02266-0), CC BY 4.0.
 
-Crowdsourced 2020–2022 through a web app: participants recorded breathing, cough and speech **with their own devices at home**. Collected for COVID-19 research, but the metadata includes self-reported **pre-existing conditions** (asthma, chronic lung disease incl. COPD, pneumonia). This project uses only participants **without COVID-19**.
+Crowdsourced 2020–2022 through a web app: participants recorded breathing, cough and speech **with their own devices at home**. Collected for COVID-19 research, but the metadata also includes self-reported **pre-existing conditions** (asthma, chronic lung disease incl. COPD, pneumonia). This project uses COVID-19 as **one of several** respiratory conditions.
 
 Subset used (`scripts/prepare_coswara.py`):
 
 | group | participants | note |
 |---|---|---|
-| asthma | 102 | (+13 with another condition → 115 with asthma flag) |
-| chronic lung disease (CLD) | 14 | 36 with CLD flag |
-| pneumonia | 14 | 32 with pneumonia flag |
-| more than one condition | 25 | |
-| healthy controls | 336 | matched on recording year × age band × sex |
+| COVID-19 (symptomatic) | 562 | 591 with COVID flag; asymptomatic cases not used |
+| asthma | 102 | 131 with asthma flag |
+| chronic lung disease (CLD) | 14 | 42 with CLD flag |
+| pneumonia | 14 | 43 with pneumonia flag |
+| more than one condition | 54 | |
+| healthy controls | 547 | matched on recording year × age band × sex (2 per case where available) |
+
+After quality filtering: 4,406 recordings from 1,229 participants. Known limitations: conditions are self-reported; COVID-19 cases were recorded mostly in 2021–2022, when fewer healthy volunteers took part (residual year imbalance).
 
 Sounds: breathing (deep, shallow) and cough (heavy, shallow), resampled to 16 kHz.
 
@@ -43,7 +46,7 @@ Sounds: breathing (deep, shallow) and cough (heavy, shallow), resampled to 16 kH
 | `01_data_exploration` | EDA of the Kaggle data: sample rate tied to the label (all healthy = 44.1 kHz, ~91% asthma = 4 kHz) |
 | `02_preprocessing` | Kaggle preprocessing: 4 kHz, band-pass, duplicates, patient-level split; **source still detectable with ~95% accuracy** → strong shortcut risk |
 | `03_coswara_eda` | Coswara subset: groups, demographics, recording conditions, quality labels, examples |
-| `04_coswara_preprocessing` | quality filtering, high-pass 50 Hz + RMS normalisation, participant-level split; device (sample rate) detection ≈ chance and device mix equal across groups |
+| `04_coswara_preprocessing` | quality filtering, high-pass 50 Hz + RMS normalisation, participant-level split; device (sample rate) detection ≈ chance; device mix equal across groups except COVID-19 (≈100% 48 kHz) |
 
 ## 🚀 Getting Started
 
@@ -53,7 +56,7 @@ cd Digital-Phenotyping-of-Respiratory-Diseases-Using-Acoustic-Signal-Analysis-an
 pip install -r requirements.txt
 ```
 
-Coswara subset (needs ~13 GB for the full Coswara clone; the subset itself is ~215 MB):
+Coswara subset (needs ~13 GB for the full Coswara clone; the subset itself is ~520 MB):
 
 ```bash
 git clone --depth 1 https://github.com/iiscleap/Coswara-Data ../Coswara-Data
@@ -71,7 +74,7 @@ Kaggle data: download from Kaggle into `data/raw/`, then `python -m src.preproce
 - [x] Initial dataset analysed (Kaggle) — found to be stethoscope-based
 - [x] Main dataset selected: Coswara (phone / computer microphone)
 - [x] Coswara EDA, preprocessing, participant-level split
-- [ ] Baseline: MFCC + classical ML (asthma vs healthy, any disease vs healthy) + age/sex-only baseline
+- [ ] Baseline: MFCC + classical ML (asthma / COVID-19 / any condition vs healthy, asthma vs COVID-19) + demographics-only and date-only baselines
 - [ ] Pretrained audio embeddings / CNN on spectrograms
 - [ ] Model evaluation
 - [ ] Device implementation

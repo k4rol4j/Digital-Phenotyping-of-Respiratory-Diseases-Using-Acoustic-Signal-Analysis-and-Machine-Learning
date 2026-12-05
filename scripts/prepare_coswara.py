@@ -7,11 +7,13 @@ contains self-reported pre-existing conditions, which is what this thesis uses.
 
 Selection
 ---------
-* disease groups (any COVID status except positive / under validation):
+* disease groups:
     asthma     - `asthma == True`
     cld        - `cld == True`  (chronic lung disease, includes COPD)
     pneumonia  - `pneumonia == True`
-  flags are kept separately because some participants report more than one condition
+    covid      - symptomatic COVID-19 (`positive_mild` / `positive_moderate`);
+                 asymptomatic and "under validation" participants are not used
+    multiple   - more than one of the above (flags are kept for every participant)
 * healthy controls: `covid_status == "healthy"` and none of asthma / cld / pneumonia /
   other respiratory illness, frequency-matched to the disease participants on recording
   year, age band and sex (up to CONTROLS_PER_CASE controls per case, seed 42) - see `match_controls`
@@ -43,10 +45,12 @@ import soundfile as sf
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOUNDS = ["breathing-deep", "breathing-shallow", "cough-heavy", "cough-shallow"]
 TARGET_SR = 16000
-CONTROLS_PER_CASE = 3
+CONTROLS_PER_CASE = 2
 AGE_BINS = [0, 30, 45, 60, 120]
 SEED = 42
 NOT_COVID = ["healthy", "no_resp_illness_exposed", "resp_illness_not_identified", "recovered_full"]
+# symptomatic COVID-19 only: asymptomatic infections are not expected to change breathing / cough
+COVID_POSITIVE = ["positive_mild", "positive_moderate"]
 
 
 def is_true(s: pd.Series) -> pd.Series:
@@ -80,17 +84,19 @@ def select_participants(coswara_dir: Path, controls_per_case: int = CONTROLS_PER
     for c in ["asthma", "cld", "pneumonia", "others_resp"]:
         meta[c] = is_true(meta[c])
 
-    disease = meta[["asthma", "cld", "pneumonia"]].any(axis=1)
-    diseased = meta[disease & meta.covid_status.isin(NOT_COVID)].copy()
-    healthy_pool = meta[(meta.covid_status == "healthy") & ~disease & ~meta.others_resp]
-    healthy = match_controls(diseased, healthy_pool, controls_per_case)
+    meta["covid"] = meta.covid_status.isin(COVID_POSITIVE)
+    lung = meta[["asthma", "cld", "pneumonia"]].any(axis=1)
+    cases = meta[(lung & meta.covid_status.isin(NOT_COVID + COVID_POSITIVE)) | meta.covid].copy()
+    healthy_pool = meta[(meta.covid_status == "healthy") & ~lung & ~meta.others_resp]
+    healthy = match_controls(cases, healthy_pool, controls_per_case)
 
-    n_dis = diseased[["asthma", "cld", "pneumonia"]].sum(axis=1)
-    diseased["group"] = np.where(
-        n_dis > 1, "multiple",
-        np.select([diseased.asthma, diseased.cld, diseased.pneumonia], ["asthma", "cld", "pneumonia"], default=""))
+    n_cond = cases[["asthma", "cld", "pneumonia", "covid"]].sum(axis=1)
+    cases["group"] = np.where(
+        n_cond > 1, "multiple",
+        np.select([cases.asthma, cases.cld, cases.pneumonia, cases.covid],
+                  ["asthma", "cld", "pneumonia", "covid"], default=""))
     healthy["group"] = "healthy"
-    sel = pd.concat([diseased, healthy])
+    sel = pd.concat([cases, healthy])
 
     # record_date folder of each participant (from the per-folder CSVs)
     folders = []

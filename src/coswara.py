@@ -64,7 +64,7 @@ def preprocess_signal(y: np.ndarray, sr: int = SR) -> np.ndarray:
 def to_long(participants: pd.DataFrame) -> pd.DataFrame:
     """One row per (participant, sound) with quality, duration and original sample rate."""
     rows = []
-    keep_cols = ["id", "group", "asthma", "cld", "pneumonia", "a", "g", "covid_status", "record_date", "l_c"]
+    keep_cols = ["id", "group", "asthma", "cld", "pneumonia", "covid", "a", "g", "covid_status", "record_date", "l_c"]
     for snd in SOUNDS:
         part = participants[keep_cols].copy()
         part["sound"] = snd
