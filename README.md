@@ -12,34 +12,38 @@ The project focuses on analyzing respiratory sounds and evaluating the use of ac
 
 The long-term goal is to develop a **portable device capable of recording and analyzing respiratory sounds**, using commonly available acoustic sensors such as a microphone, without the need for an electronic stethoscope.
 
-## 📊 Dataset
+## 📊 Datasets
 
-Currently using:
+### Main: Coswara (phone / computer microphone, recorded at home)
 
-**Asthma Detection Dataset Version 2**
+[Coswara](https://github.com/iiscleap/Coswara-Data) — Bhattacharya et al., *Scientific Data* 2023, [doi:10.1038/s41597-023-02266-0](https://doi.org/10.1038/s41597-023-02266-0), CC BY 4.0.
 
-[Kaggle Dataset](https://www.kaggle.com/datasets/mohammedtawfikmusaed/asthma-detection-dataset-version-2)
+Crowdsourced 2020–2022 through a web app: participants recorded breathing, cough and speech **with their own devices at home**. Collected for COVID-19 research, but the metadata includes self-reported **pre-existing conditions** (asthma, chronic lung disease incl. COPD, pneumonia). This project uses only participants **without COVID-19**.
 
-## 🔍 Exploratory Data Analysis
+Subset used (`scripts/prepare_coswara.py`):
 
-See [`notebooks/01_data_exploration.ipynb`](notebooks/01_data_exploration.ipynb).
+| group | participants | note |
+|---|---|---|
+| asthma | 102 | (+13 with another condition → 115 with asthma flag) |
+| chronic lung disease (CLD) | 14 | 36 with CLD flag |
+| pneumonia | 14 | 32 with pneumonia flag |
+| more than one condition | 25 | |
+| healthy controls | 336 | matched on recording year × age band × sex |
 
-Dataset: 1,211 recordings across 5 classes (`asthma`, `Bronchial`, `copd`, `healthy`, `pneumonia`).
+Sounds: breathing (deep, shallow) and cough (heavy, shallow), resampled to 16 kHz.
 
-**Key finding:** sample rates are inconsistent across the dataset (707 recordings at 44,100 Hz, 504 at 4,000 Hz) and strongly tied to the label — all `healthy` recordings are 44.1 kHz, ~91% of `asthma` recordings are 4 kHz. The dataset merges several sources (Fraiwan et al. database, ICBHI 2017, the authors' own recordings), so a model could learn the recording source instead of the pathology.
+### Reference: Asthma Detection Dataset v2 (stethoscope)
 
-## 🔧 Preprocessing
+[Kaggle](https://www.kaggle.com/datasets/mohammedtawfikmusaed/asthma-detection-dataset-version-2). According to the author's own description (`Des.txt`) it is built mostly from **stethoscope** databases — ICBHI 2017 and Fraiwan et al. 2021 ([doi:10.1016/j.bbe.2020.11.003](https://doi.org/10.1016/j.bbe.2020.11.003)) — so it does not match the scope of the thesis (no electronic stethoscope). Notebooks 01–02 document its analysis; it may serve as a stethoscope reference.
 
-See [`notebooks/02_preprocessing.ipynb`](notebooks/02_preprocessing.ipynb) and [`src/preprocessing.py`](src/preprocessing.py).
+## 📓 Notebooks
 
-```bash
-python -m src.preprocessing   # writes data/interim/audio_4k/ and data/processed/dataset_4k.csv
-```
-
-- resample **down** to 4 kHz (lowest rate in the data), band-pass 50–1800 Hz, RMS normalisation
-- 12 exact duplicate recordings removed (some under different patient IDs), 3 files < 1.5 s removed → 1,196 recordings
-- patient groups (label + patient ID, merged across duplicates) → leakage-free stratified train/test split + 5 grouped CV folds
-- **control experiment:** the recording source is still predictable with ~95% balanced accuracy after preprocessing (even within a single class), so results must be reported per source
+| notebook | content |
+|---|---|
+| `01_data_exploration` | EDA of the Kaggle data: sample rate tied to the label (all healthy = 44.1 kHz, ~91% asthma = 4 kHz) |
+| `02_preprocessing` | Kaggle preprocessing: 4 kHz, band-pass, duplicates, patient-level split; **source still detectable with ~95% accuracy** → strong shortcut risk |
+| `03_coswara_eda` | Coswara subset: groups, demographics, recording conditions, quality labels, examples |
+| `04_coswara_preprocessing` | quality filtering, high-pass 50 Hz + RMS normalisation, participant-level split; device (sample rate) detection ≈ chance and device mix equal across groups |
 
 ## 🚀 Getting Started
 
@@ -49,22 +53,32 @@ cd Digital-Phenotyping-of-Respiratory-Diseases-Using-Acoustic-Signal-Analysis-an
 pip install -r requirements.txt
 ```
 
-Download the [dataset](https://www.kaggle.com/datasets/mohammedtawfikmusaed/asthma-detection-dataset-version-2) from Kaggle and place it under `data/raw/` (not tracked in git — see `.gitignore`), then run the notebook.
+Coswara subset (needs ~13 GB for the full Coswara clone; the subset itself is ~215 MB):
+
+```bash
+git clone --depth 1 https://github.com/iiscleap/Coswara-Data ../Coswara-Data
+python scripts/prepare_coswara.py --coswara-dir ../Coswara-Data   # -> data/raw/coswara/
+python -m src.coswara                                               # -> data/interim/coswara_16k/, data/processed/coswara_recordings.csv
+```
+
+Kaggle data: download from Kaggle into `data/raw/`, then `python -m src.preprocessing`.
+
+`data/raw/` and `data/interim/` are not tracked in git.
 
 ## 🚧 Status
 
 - [x] Research topic selected
-- [x] Initial dataset selected
-- [x] Data exploration
-- [x] Signal preprocessing (resampling, filtering, duplicate removal, patient-level split)
-- [ ] Feature extraction
-- [ ] Machine learning experiments
+- [x] Initial dataset analysed (Kaggle) — found to be stethoscope-based
+- [x] Main dataset selected: Coswara (phone / computer microphone)
+- [x] Coswara EDA, preprocessing, participant-level split
+- [ ] Baseline: MFCC + classical ML (asthma vs healthy, any disease vs healthy) + age/sex-only baseline
+- [ ] Pretrained audio embeddings / CNN on spectrograms
 - [ ] Model evaluation
 - [ ] Device implementation
 
 ## 👩‍💻 Author
 
-**Karola Jędryczka**  
+**Karola Jędryczka**
 AGH University of Krakow
 
 [GitHub](https://github.com/k4rol4j)
