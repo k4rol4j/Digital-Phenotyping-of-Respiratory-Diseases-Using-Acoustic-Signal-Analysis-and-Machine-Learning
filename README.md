@@ -47,6 +47,20 @@ Sounds: breathing (deep, shallow) and cough (heavy, shallow), resampled to 16 kH
 | `02_preprocessing` | Kaggle preprocessing: 4 kHz, band-pass, duplicates, patient-level split; **source still detectable with ~95% accuracy** → strong shortcut risk |
 | `03_coswara_eda` | Coswara subset: groups, demographics, recording conditions, quality labels, examples |
 | `04_coswara_preprocessing` | quality filtering, high-pass 50 Hz + RMS normalisation, participant-level split; device (sample rate) detection ≈ chance; device mix equal across groups except COVID-19 (≈100% 48 kHz) |
+| `05_coswara_baseline` | MFCC + spectral features, LogReg / SVM / RF, participant-level CV + held-out test, demographics- and date-only baselines, month-balanced check (see results below) |
+
+## 📈 First results (baseline, Coswara)
+
+Participant-level ROC AUC (0.5 = chance). CV = 5-fold cross-validation on training participants; test = held-out participants (95% bootstrap CI).
+
+| task | audio (CV) | audio (test) | date only (CV) | audio, month-balanced (CV) |
+|---|---|---|---|---|
+| asthma vs healthy | 0.60 | 0.55 (0.40–0.68) | 0.55 | 0.54–0.58 |
+| COVID-19 vs healthy | 0.80 | 0.85 (0.79–0.89) | 0.92 | 0.72–0.73 |
+| any condition vs healthy | 0.76 | 0.82 (0.76–0.87) | 0.85 | 0.64–0.68 |
+| asthma vs COVID-19 | 0.75 | 0.81 (0.70–0.90) | 0.91 | ≈ 0.5 |
+
+Key observation: the **recording date** alone is a strong predictor for COVID-19 (pandemic waves), and audio partly encodes the recording period (AUC ≈ 0.67 among healthy participants). After balancing groups per calendar month, COVID-19 remains detectable from audio (AUC ≈ 0.72), asthma-vs-COVID drops to chance, and asthma-vs-healthy stays weak.
 
 ## 🚀 Getting Started
 
@@ -62,6 +76,7 @@ Coswara subset (needs ~13 GB for the full Coswara clone; the subset itself is ~5
 git clone --depth 1 https://github.com/iiscleap/Coswara-Data ../Coswara-Data
 python scripts/prepare_coswara.py --coswara-dir ../Coswara-Data   # -> data/raw/coswara/
 python -m src.coswara                                               # -> data/interim/coswara_16k/, data/processed/coswara_recordings.csv
+python -m src.features                                              # -> data/processed/coswara_features.csv
 ```
 
 Kaggle data: download from Kaggle into `data/raw/`, then `python -m src.preprocessing`.
@@ -74,7 +89,7 @@ Kaggle data: download from Kaggle into `data/raw/`, then `python -m src.preproce
 - [x] Initial dataset analysed (Kaggle) — found to be stethoscope-based
 - [x] Main dataset selected: Coswara (phone / computer microphone)
 - [x] Coswara EDA, preprocessing, participant-level split
-- [ ] Baseline: MFCC + classical ML (asthma / COVID-19 / any condition vs healthy, asthma vs COVID-19) + demographics-only and date-only baselines
+- [x] Baseline: MFCC + classical ML (asthma / COVID-19 / any condition vs healthy, asthma vs COVID-19) + demographics-only and date-only baselines
 - [ ] Pretrained audio embeddings / CNN on spectrograms
 - [ ] Model evaluation
 - [ ] Device implementation
